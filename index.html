@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Estratégico | Hotel República</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=EB+Garamond:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        .font-display { font-family: 'Oswald', sans-serif; text-transform: uppercase; }
+        .font-body { font-family: 'EB Garamond', serif; }
+        body {
+            font-family: 'EB Garamond', serif;
+            background-color: #111111;
+            background-image: linear-gradient(rgba(17, 17, 17, 0.85), rgba(17, 17, 17, 0.85)), url('https://images.unsplash.com/photo-1541942542426-3c66b5b4aa9d?q=80&w=2574&auto=format&fit=crop');
+            background-size: cover;
+            background-attachment: fixed;
+        }
+        .logo-hotel { font-family: 'EB Garamond', serif; font-weight: 500; letter-spacing: 0.1em; font-size: 0.8rem; }
+        .logo-republica { font-family: 'Oswald', sans-serif; font-weight: 700; letter-spacing: 0.05em; font-size: 2.5rem; line-height: 1; }
+
+        @keyframes flash-green { 0%, 100% { color: #f59e0b; } 50% { color: #fefce8; } }
+        @keyframes flash-red { 0%, 100% { color: #ef4444; } 50% { color: #fefce8; } }
+        .flash-green { animation: flash-green 0.7s ease-in-out; }
+        .flash-red { animation: flash-red 0.7s ease-in-out; }
+
+        .tooltip-container { position: relative; display: inline-block; }
+        .tooltip-text { visibility: hidden; width: 220px; background-color: #27272a; color: #fff; text-align: center; border-radius: 6px; padding: 8px; position: absolute; z-index: 1; bottom: 125%; left: 50%; margin-left: -110px; opacity: 0; transition: opacity 0.3s; font-size: 0.8rem; font-family: 'EB Garamond', serif; }
+        .tooltip-container:hover .tooltip-text { visibility: visible; opacity: 1; }
+        .info-icon { display: inline-block; width: 16px; height: 16px; border-radius: 50%; background-color: #52525b; color: #18181b; text-align: center; font-style: normal; font-weight: bold; line-height: 16px; font-size: 12px; cursor: help; }
+    </style>
+</head>
+<body class="bg-black text-gray-300 antialiased">
+    <div class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+        <header class="text-center my-8">
+            <div class="text-gray-400"><span class="logo-hotel">HOTEL</span></div>
+            <h1 class="logo-republica text-white">REPÚBLICA</h1>
+            <p class="font-body text-gray-500 tracking-widest text-sm">CENTRO HISTÓRICO</p>
+        </header>
+
+        <main class="space-y-12">
+            <section id="kpi-dashboard" class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+                <div class="bg-white/5 border border-white/10 p-5 rounded-md"><h3 class="font-display text-gray-400 text-sm">Utilidad Neta (Año 1)</h3><p id="kpi-profit-value" class="font-display text-white text-4xl mt-2"></p></div>
+                <div class="bg-white/5 border border-white/10 p-5 rounded-md"><h3 class="font-display text-gray-400 text-sm">Margen de Utilidad</h3><p id="kpi-margin-value" class="font-display text-white text-4xl mt-2"></p></div>
+                <div class="bg-white/5 border border-white/10 p-5 rounded-md"><h3 class="font-display text-gray-400 text-sm">RevPAR</h3><p id="kpi-revpar-value" class="font-display text-white text-4xl mt-2"></p></div>
+                <div class="bg-white/5 border border-white/10 p-5 rounded-md"><h3 class="font-display text-gray-400 text-sm">Ocupación Promedio</h3><p id="kpi-occupancy-value" class="font-display text-white text-4xl mt-2"></p></div>
+            </section>
+            
+            <section class="bg-black/20 border border-white/10 rounded-lg p-6 backdrop-blur-sm">
+                 <h2 class="font-display text-white text-xl border-b border-white/10 pb-3 mb-6">Panel de Simulación</h2>
+                 <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                    <div class="lg:col-span-3 space-y-6">
+                         <div>
+                            <h3 class="font-body text-gray-200 font-semibold mb-4 text-lg">Variables del Hotel</h3>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div><label for="num-king" class="block text-sm text-gray-400 mb-1">Habitaciones King</label><input type="number" id="num-king" value="30" class="w-full bg-white/10 text-white p-2 rounded-md border-white/20 border"></div>
+                                <div><label for="num-matrimonial" class="block text-sm text-gray-400 mb-1">Hab. Matrimonial</label><input type="number" id="num-matrimonial" value="10" class="w-full bg-white/10 text-white p-2 rounded-md border-white/20 border"></div>
+                                <div><label for="adr-king" class="block text-sm text-gray-400 mb-1">ADR King (MXN)</label><input type="number" id="adr-king" value="2800" step="50" class="w-full bg-white/10 text-white p-2 rounded-md border-white/20 border"></div>
+                                <div><label for="adr-matrimonial" class="block text-sm text-gray-400 mb-1">ADR Matrimonial (MXN)</label><input type="number" id="adr-matrimonial" value="2200" step="50" class="w-full bg-white/10 text-white p-2 rounded-md border-white/20 border"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="font-body text-gray-200 font-semibold mb-4 text-lg">Supuestos de Operación</h3>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div><label for="costo-variable" class="block text-sm text-gray-400 mb-1">Cto. Variable (% Ing. Hab.)</label><input type="number" id="costo-variable" value="20" class="w-full bg-white/10 text-white p-2 rounded-md border-white/20 border"></div>
+                                <div><label for="costo-nomina" class="block text-sm text-gray-400 mb-1">Nómina (% Ing. Total)</label><input type="number" id="costo-nomina" value="30" class="w-full bg-white/10 text-white p-2 rounded-md border-white/20 border"></div>
+                                <div><label for="costo-marketing" class="block text-sm text-gray-400 mb-1">Marketing (% Ing. Total)</label><input type="number" id="costo-marketing" value="5" class="w-full bg-white/10 text-white p-2 rounded-md border-white/20 border"></div>
+                                <div><label for="costo-admin" class="block text-sm text-gray-400 mb-1">Gtos. Admin. (% Ing. Total)</label><input type="number" id="costo-admin" value="10" class="w-full bg-white/10 text-white p-2 rounded-md border-white/20 border"></div>
+                                <div><label for="ingreso-rooftop" class="block text-sm text-gray-400 mb-1">Ing. Rooftop (MXN/mes)</label><input type="number" id="ingreso-rooftop" value="30000" step="1000" class="w-full bg-white/10 text-white p-2 rounded-md border-white/20 border"></div>
+                                <div><label for="ingreso-concesiones" class="block text-sm text-gray-400 mb-1">Ing. Concesiones (MXN/mes)</label><input type="number" id="ingreso-concesiones" value="50000" step="1000" class="w-full bg-white/10 text-white p-2 rounded-md border-white/20 border"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-2 space-y-6 border-t lg:border-t-0 lg:border-l border-white/10 pt-6 lg:pt-0 lg:pl-8">
+                        <h3 class="font-body text-gray-200 font-semibold mb-4 text-lg">Escenarios y Simulaciones</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between"><label for="recession-toggle" class="text-white">Simular Recesión</label><input type="checkbox" id="recession-toggle" class="toggle-checkbox"><div class="tooltip-container"><i class="info-icon">?</i><span class="tooltip-text">Activa un escenario de recesión que reduce la ocupación en 15% y el ADR en 10% globalmente.</span></div></div>
+                            <div class="flex items-center justify-between"><label for="campaign-toggle" class="text-white">Campaña de Marketing</label><input type="checkbox" id="campaign-toggle" class="toggle-checkbox"><div class="tooltip-container"><i class="info-icon">?</i><span class="tooltip-text">Simula el impacto de una campaña de marketing en la ocupación y los costos durante un período específico.</span></div></div>
+                            <div id="campaign-controls" class="hidden space-y-2 pt-2 border-t border-white/10">
+                                <div><label class="text-sm text-gray-400">Mes de Inicio</label><select id="campaign-start" class="w-full bg-white/10 text-white p-2 rounded-md border-white/20 border text-sm"></select></div>
+                                <div><label class="text-sm text-gray-400">Impacto Ocup. (+%)</label><input type="number" id="campaign-impact" value="10" class="w-full bg-white/10 text-white p-2 rounded-md border-white/20 border"></div>
+                                <div><label class="text-sm text-gray-400">Costo Adicional (MXN/mes)</label><input type="number" id="campaign-cost" value="50000" step="5000" class="w-full bg-white/10 text-white p-2 rounded-md border-white/20 border"></div>
+                            </div>
+                        </div>
+                        <div class="border-t border-white/10 pt-6">
+                             <label for="occupancy-slider" class="block text-sm text-gray-200 mb-1">Ajuste General de Ocupación <span class="tooltip-container"><i class="info-icon">?</i><span class="tooltip-text">Aplica un ajuste porcentual a la ocupación base de todos los meses. Útil para simular un desempeño general mejor o peor al proyectado.</span></span></label>
+                             <input type="range" id="occupancy-slider" min="-20" max="20" value="0" class="w-full mt-2">
+                             <p class="text-center mt-1 text-sm text-gray-300">Ajuste Base: <span id="occupancy-value" class="font-bold text-white">0%</span></p>
+                        </div>
+                    </div>
+                 </div>
+            </section>
+
+            <section class="space-y-12">
+                <div class="bg-black/20 border border-white/10 rounded-lg p-6 backdrop-blur-sm"><h2 class="font-display text-white text-xl mb-6">Proyección Financiera (Año 1)</h2><div class="h-96"><canvas id="pnlChart"></canvas></div></div>
+                <div class="bg-black/20 border border-white/10 rounded-lg p-6 backdrop-blur-sm"><h2 class="font-display text-white text-xl mb-6">Proyección de Utilidad (6 Años)</h2><div class="h-96"><canvas id="annualChart"></canvas></div></div>
+                <div class="bg-black/20 border border-white/10 rounded-lg p-6 backdrop-blur-sm">
+                    <h2 class="font-display text-white text-xl mb-6">Desglose Mensual (Año 1)</h2>
+                    <div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead class="border-b border-white/20 text-gray-400 font-body"><tr><th class="p-3">Mes</th><th class="p-3">Ocup.</th><th class="p-3">Ing. Total</th><th class="p-3">Costos</th><th class="p-3">Utilidad Neta</th></tr></thead><tbody id="pnl-table-body" class="font-body"></tbody><tfoot class="font-display text-white border-t-2 border-amber-400"><tr><td class="p-3">Total Anual</td><td id="total-avg-occupancy" class="p-3"></td><td id="total-annual-revenue" class="p-3"></td><td id="total-annual-costs" class="p-3"></td><td id="total-annual-gross-profit" class="p-3"></td></tr></tfoot></table></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const months = ['Sep', 'Oct', 'Nov', 'Dic', 'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago'];
+        const daysInMonth = [30, 31, 30, 31, 31, 28, 31, 30, 31, 30, 31, 31];
+        const baseOccupancyRates = [0.25, 0.35, 0.45, 0.50, 0.65, 0.75, 0.70, 0.60, 0.55, 0.65, 0.70, 0.80]; 
+        const longTermGrowth = 0.06;
+        let pnlChart, annualChart, previousProfit = 0, previousMargin = 0;
+        
+        const formatCurrency = (v) => v.toLocaleString('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 0 });
+        const formatShortCurrency = (v) => (Math.abs(v) >= 1_000_000) ? `$${(v / 1_000_000).toFixed(1)}M` : (Math.abs(v) >= 1_000) ? `$${(v / 1_000).toFixed(0)}K` : `$${v.toFixed(0)}`;
+
+        function calculatePNL() {
+            let inputs = {
+                numKing: parseFloat(document.getElementById('num-king').value) || 0,
+                numMatrimonial: parseFloat(document.getElementById('num-matrimonial').value) || 0,
+                adrKing: parseFloat(document.getElementById('adr-king').value) || 0,
+                adrMatrimonial: parseFloat(document.getElementById('adr-matrimonial').value) || 0,
+                occupancyAdjustment: parseFloat(document.getElementById('occupancy-slider').value) / 100,
+                variableCostRate: (parseFloat(document.getElementById('costo-variable').value) || 0) / 100,
+                payrollRate: (parseFloat(document.getElementById('costo-nomina').value) || 0) / 100,
+                marketingRate: (parseFloat(document.getElementById('costo-marketing').value) || 0) / 100,
+                adminRate: (parseFloat(document.getElementById('costo-admin').value) || 0) / 100,
+                incomeRooftop: parseFloat(document.getElementById('ingreso-rooftop').value) || 0,
+                incomeConcessions: parseFloat(document.getElementById('ingreso-concesiones').value) || 0,
+                recession: document.getElementById('recession-toggle').checked,
+                campaign: document.getElementById('campaign-toggle').checked,
+                campaignStart: parseInt(document.getElementById('campaign-start').value) || 0,
+                campaignImpact: (parseFloat(document.getElementById('campaign-impact').value) || 0) / 100,
+                campaignCost: parseFloat(document.getElementById('campaign-cost').value) || 0
+            };
+
+            if (inputs.recession) {
+                inputs.adrKing *= 0.90;
+                inputs.adrMatrimonial *= 0.90;
+            }
+
+            let revenues = [], costs = [], profits = [];
+            let total = { revenue: 0, costs: 0, profit: 0, roomRevenue: 0, occupancyPoints: 0, campaignCost: 0 };
+            
+            const tableBody = document.getElementById('pnl-table-body');
+            tableBody.innerHTML = '';
+
+            for (let i = 0; i < months.length; i++) {
+                let occupancy = baseOccupancyRates[i] + inputs.occupancyAdjustment;
+                if (inputs.recession) occupancy -= 0.15;
+                if (inputs.campaign && i >= inputs.campaignStart && i < (inputs.campaignStart + 3)) { // 3 month campaign duration
+                    occupancy += inputs.campaignImpact;
+                }
+                occupancy = Math.max(0, Math.min(1, occupancy));
+                total.occupancyPoints += occupancy;
+
+                const monthlyRoomRevenue = ((inputs.numKing * inputs.adrKing) + (inputs.numMatrimonial * inputs.adrMatrimonial)) * occupancy * daysInMonth[i];
+                const complementaryRevenue = inputs.incomeRooftop + inputs.incomeConcessions;
+                const totalMonthlyRevenue = monthlyRoomRevenue + complementaryRevenue;
+                
+                let monthlyMarketingCost = totalMonthlyRevenue * inputs.marketingRate;
+                if (inputs.campaign && i >= inputs.campaignStart && i < (inputs.campaignStart + 3)) {
+                     monthlyMarketingCost += inputs.campaignCost;
+                     total.campaignCost += inputs.campaignCost;
+                }
+
+                const monthlyVariableCost = monthlyRoomRevenue * inputs.variableCostRate;
+                const monthlyFixedCosts = totalMonthlyRevenue * (inputs.payrollRate + inputs.adminRate) + monthlyMarketingCost;
+                const totalMonthlyCosts = monthlyVariableCost + monthlyFixedCosts;
+                const monthlyProfit = totalMonthlyRevenue - totalMonthlyCosts;
+                
+                revenues.push(totalMonthlyRevenue); costs.push(totalMonthlyCosts); profits.push(monthlyProfit);
+                total.revenue += totalMonthlyRevenue; total.costs += totalMonthlyCosts; total.profit += monthlyProfit; total.roomRevenue += monthlyRoomRevenue;
+
+                const row = document.createElement('tr');
+                row.className = 'border-b border-white/10';
+                row.innerHTML = `<td class="p-3 text-gray-400">${months[i]}</td><td class="p-3 text-white">${(occupancy * 100).toFixed(0)}%</td><td class="p-3 text-white">${formatCurrency(totalMonthlyRevenue)}</td><td class="p-3 text-gray-400">${formatCurrency(totalMonthlyCosts)}</td><td class="p-3 font-bold ${monthlyProfit < 0 ? 'text-red-500' : 'text-amber-400'}">${formatCurrency(monthlyProfit)}</td>`;
+                tableBody.appendChild(row);
+            }
+
+            const totalRooms = inputs.numKing + inputs.numMatrimonial;
+            const avgAnnualOccupancy = (total.occupancyPoints / months.length);
+            const profitMargin = total.revenue === 0 ? 0 : (total.profit / total.revenue) * 100;
+            const revPAR = totalRooms === 0 ? 0 : total.roomRevenue / (totalRooms * 365.25);
+
+            document.getElementById('kpi-profit-value').textContent = formatShortCurrency(total.profit);
+            document.getElementById('kpi-margin-value').textContent = `${profitMargin.toFixed(1)}%`;
+            document.getElementById('kpi-revpar-value').textContent = formatCurrency(revPAR);
+            document.getElementById('kpi-occupancy-value').textContent = `${(avgAnnualOccupancy * 100).toFixed(1)}%`;
+            document.getElementById('total-avg-occupancy').textContent = `${(avgAnnualOccupancy * 100).toFixed(1)}%`;
+            document.getElementById('total-annual-revenue').textContent = formatCurrency(total.revenue);
+            document.getElementById('total-annual-costs').textContent = formatCurrency(total.costs);
+            document.getElementById('total-annual-gross-profit').textContent = formatCurrency(total.profit);
+            
+            const annualProfits = [];
+            let lastYearProfit = total.profit;
+            for (let i = 0; i < 5; i++) { lastYearProfit *= (1 + longTermGrowth); annualProfits.push(lastYearProfit); }
+            return { revenues, costs, profits, annualProfits, totalProfit: total.profit, profitMargin };
+        }
+
+        function flashElement(el, n, o) { el.classList.remove('flash-green', 'flash-red'); if (n > o) el.classList.add('flash-green'); if (n < o) el.classList.add('flash-red'); setTimeout(() => el.classList.remove('flash-green', 'flash-red'), 700); }
+
+        function updateProjections() {
+            const data = calculatePNL();
+            document.getElementById('occupancy-value').textContent = `${document.getElementById('occupancy-slider').value >= 0 ? '+' : ''}${document.getElementById('occupancy-slider').value}%`;
+            flashElement(document.getElementById('kpi-profit-value'), data.totalProfit, previousProfit);
+            flashElement(document.getElementById('kpi-margin-value'), data.profitMargin, previousMargin);
+            previousProfit = data.totalProfit; previousMargin = data.profitMargin;
+            if (pnlChart) { pnlChart.data.datasets[0].data = data.revenues; pnlChart.data.datasets[1].data = data.costs; pnlChart.data.datasets[2].data = data.profits; pnlChart.update(); }
+            if (annualChart) { annualChart.data.datasets[0].data = data.annualProfits; annualChart.update(); }
+        }
+        
+        window.onload = function() {
+            const chartTooltip = { callbacks: { label: (c) => `${c.dataset.label}: ${formatCurrency(c.parsed.y)}` } };
+            const chartOptions = { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false } };
+            const data = calculatePNL();
+            previousProfit = data.totalProfit; previousMargin = data.profitMargin;
+
+            pnlChart = new Chart(document.getElementById('pnlChart').getContext('2d'), { type: 'line', data: { labels: months, datasets: [{ label: 'Ingresos', data: data.revenues, borderColor: '#60a5fa', backgroundColor: 'rgba(96, 165, 250, 0.2)', tension: 0.3, fill: true }, { label: 'Costos', data: data.costs, borderColor: '#f87171', backgroundColor: 'rgba(248, 113, 113, 0.2)', tension: 0.3, fill: true }, { label: 'Utilidad', data: data.profits, borderColor: '#f59e0b', backgroundColor: 'rgba(245, 158, 11, 0.3)', tension: 0.3, fill: true, borderWidth: 2 }] }, options: {...chartOptions, plugins: { legend: { labels: { color: '#a3a3a3' } }, tooltip: chartTooltip }, scales: { y: { ticks: { color: '#a3a3a3' }, grid: { color: '#404040' } }, x: { ticks: { color: '#a3a3a3' }, grid: { display: false } } } } });
+            annualChart = new Chart(document.getElementById('annualChart').getContext('2d'), { type: 'bar', data: { labels: ['Año 2', 'Año 3', 'Año 4', 'Año 5', 'Año 6'], datasets: [{ label: 'Utilidad Anual', data: data.annualProfits, backgroundColor: '#f59e0b' }] }, options: {...chartOptions, plugins: { legend: { display: false }, tooltip: chartTooltip }, scales: { y: { ticks: { color: '#a3a3a3' }, grid: { color: '#404040' } }, x: { ticks: { color: '#a3a3a3' }, grid: { display: false } } } } });
+            
+            const campaignToggle = document.getElementById('campaign-toggle');
+            campaignToggle.addEventListener('change', () => { document.getElementById('campaign-controls').classList.toggle('hidden', !campaignToggle.checked); updateProjections(); });
+            const campaignStartSelect = document.getElementById('campaign-start');
+            months.forEach((month, i) => { campaignStartSelect.options[i] = new Option(month, i); });
+
+            const inputs = ['num-king', 'num-matrimonial', 'adr-king', 'adr-matrimonial', 'occupancy-slider', 'costo-variable', 'costo-nomina', 'costo-marketing', 'costo-admin', 'ingreso-rooftop', 'ingreso-concesiones', 'recession-toggle', 'campaign-start', 'campaign-impact', 'campaign-cost'];
+            inputs.forEach(id => document.getElementById(id)?.addEventListener('input', updateProjections));
+            updateProjections();
+        };
+    </script>
+</body>
+</html>
